@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Facturation Professionnel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .invoice-container {
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 no-print">
+            <div>
+                <h1 class="text-3xl font-bold text-blue-800">OmarPlatre Facturation</h1>
+                <p class="text-gray-600">Gestion complète de factures</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="printBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-print mr-2"></i> Imprimer
+                </button>
+                <button id="saveBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-save mr-2"></i> Sauvegarder
+                </button>
+                <button id="newBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-file-alt mr-2"></i> Nouvelle
+                </button>
+            </div>
+        </header>
+
+        <!-- Invoice Container -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden invoice-container">
+            <!-- Invoice Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold">FACTURE</h2>
+                        <p class="text-blue-100">N° <span id="invoiceNumber" class="font-bold">INV-2023-001</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-blue-100">Date</p>
+                        <p class="font-bold"><input type="date" id="invoiceDate" class="bg-transparent border-b border-blue-300 focus:outline-none text-white"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client and Company Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-6">
+                <!-- Company Info -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Émetteur</h3>
+                    <div class="space-y-2">
+                        <input type="text" id="companyName" placeholder="Nom de l'entreprise" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="Votre Entreprise SARL">
+                        <input type="text" id="companyAddress" placeholder="Adresse" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="123 Rue des Entrepreneurs, 75000 Paris">
+                        <input type="text" id="companyPhone" placeholder="Téléphone" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="+33 1 23 45 67 89">
+                        <input type="text" id="companyEmail" placeholder="Email" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="contact@votresentreprise.com">
+                        <input type="text" id="companySiret" placeholder="SIRET" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="123 456 789 00012">
+                    </div>
+                </div>
+
+                <!-- Client Info -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Client</h3>
+                    <div class="space-y-2">
+                        <input type="text" id="clientName" placeholder="Nom du client" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="Client Important">
+                        <input type="text" id="clientAddress" placeholder="Adresse" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="456 Avenue des Clients, 69000 Lyon">
+                        <input type="text" id="clientPhone" placeholder="Téléphone" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="+33 4 56 78 90 12">
+                        <input type="text" id="clientEmail" placeholder="Email" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="contact@client.com">
+                        <input type="text" id="clientSiret" placeholder="SIRET (si professionnel)" class="w-full p-2 border-b border-gray-300 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice Items -->
+            <div class="px-6 pb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Articles</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Unitaire</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">TVA</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total HT</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTable" class="bg-white divide-y divide-gray-200">
+                            <!-- Items will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+                <button id="addItemBtn" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center no-print">
+                    <i class="fas fa-plus mr-2"></i> Ajouter un article
+                </button>
+            </div>
+
+            <!-- Totals -->
+            <div class="bg-gray-50 px-6 py-4">
+                <div class="flex justify-end">
+                    <div class="w-full md:w-1/3">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-right font-medium text-gray-700">Total HT:</div>
+                            <div class="text-right" id="subtotal">0,00 MAD</div>
+
+                            <div class="text-right font-medium text-gray-700">TVA (20%):</div>
+                            <div class="text-right" id="tax">0,00 MAD</div>
+
+                            <div class="text-right font-medium text-gray-700 border-t border-gray-300 pt-2">Total TTC:</div>
+                            <div class="text-right font-bold border-t border-gray-300 pt-2" id="total">0,00 MAD</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment and Notes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-6">
+                <!-- Payment Terms -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Conditions de paiement</h3>
+                    <div class="space-y-2">
+                        <select id="paymentTerms" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500">
+                            <option value="30">30 jours net</option>
+                            <option value="15">15 jours net</option>
+                            <option value="7">7 jours net</option>
+                            <option value="0" selected>Paiement immédiat</option>
+                        </select>
+                        <input type="text" id="paymentMethod" placeholder="Moyen de paiement" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500" value="Virement bancaire">
+                        <input type="text" id="bankDetails" placeholder="Coordonnées bancaires" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500" value="IBAN: FR76 3000 4000 5000 6000 7000 890 / BIC: BNPAFRPP">
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Notes</h3>
+                    <textarea id="invoiceNotes" rows="4" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500" placeholder="Ajoutez des notes ou conditions particulières...">Merci pour votre confiance. Tout retard de paiement entraînera des pénalités de 3 fois le taux d'intérêt légal.</textarea>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-gray-100 p-4 text-center text-sm text-gray-600">
+                <p id="footerText">OmarPlatre - </p>
+            </div>
+        </div>
+
+        <!-- Preview Modal -->
+        <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-lg p-6 max-w-4xl w-full max-h-screen overflow-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold">Aperçu de la facture</h3>
+                    <button id="closePreview" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="invoicePreview" class="bg-white p-4 border border-gray-200"></div>
+                <div class="mt-4 flex justify-end space-x-2">
+                    <button id="printFromPreview" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                        <i class="fas fa-print mr-2"></i> Imprimer
+                    </button>
+                    <button id="closePreviewBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize invoice with default items
+            addInvoiceItem();
+            updateTotals();
+
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('invoiceDate').value = today;
+
+            // Add item button
+            document.getElementById('addItemBtn').addEventListener('click', addInvoiceItem);
+
+            // Print button
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+
+            // Save button
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                // In a real app, this would save to database or local storage
+                alert('Facture sauvegardée avec succès!');
+            });
+
+            // New invoice button
+            document.getElementById('newBtn').addEventListener('click', function() {
+                if(confirm('Créer une nouvelle facture? Les modifications non sauvegardées seront perdues.')) {
+                    resetInvoice();
+                }
+            });
+
+            // Close preview modal
+            document.getElementById('closePreview').addEventListener('click', closePreview);
+            document.getElementById('closePreviewBtn').addEventListener('click', closePreview);
+
+            // Print from preview
+            document.getElementById('printFromPreview').addEventListener('click', function() {
+                window.print();
+            });
+
+            // Generate invoice number
+            generateInvoiceNumber();
+
+            // Auto-save every 30 seconds (demo purpose)
+            setInterval(function() {
+                console.log('Auto-save triggered');
+                // In a real app, this would save to database or local storage
+            }, 30000);
+        });
+
+        // Add a new invoice item row
+        function addInvoiceItem(item = null) {
+            const itemsTable = document.getElementById('itemsTable');
+            const rowId = Date.now();
+            
+            const row = document.createElement('tr');
+            row.id = `item-${rowId}`;
+            row.className = 'item-row';
+            
+            row.innerHTML = `
+                <td class="px-4 py-3 whitespace-nowrap">
+                    <input type="text" class="item-desc w-full p-1 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="${item ? item.description : ''}" placeholder="Description de l'article">
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                    <input type="number" min="1" class="item-qty w-full p-1 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="${item ? item.quantity : 1}" onchange="updateTotals()">
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                    <input type="number" step="0.01" min="0" class="item-price w-full p-1 border-b border-gray-300 focus:outline-none focus:border-blue-500" value="${item ? item.price : 0}" onchange="updateTotals()">
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                    <select class="item-tax w-full p-1 border-b border-gray-300 focus:outline-none focus:border-blue-500" onchange="updateTotals()">
+                        <option value="20" ${item && item.tax === '20' ? 'selected' : ''}>20%</option>
+                        <option value="10" ${item && item.tax === '10' ? 'selected' : ''}>10%</option>
+                        <option value="5.5" ${item && item.tax === '5.5' ? 'selected' : ''}>5.5%</option>
+                        <option value="2.1" ${item && item.tax === '2.1' ? 'selected' : ''}>2.1%</option>
+                        <option value="0" ${item && item.tax === '0' ? 'selected' : ''}>0%</option>
+                    </select>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap item-total">0,00 €</td>
+                <td class="px-4 py-3 whitespace-nowrap text-right no-print">
+                    <button class="delete-item text-red-600 hover:text-red-800" onclick="removeItem('item-${rowId}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            
+            itemsTable.appendChild(row);
+            updateTotals();
+            
+            // Add event listeners to new inputs
+            row.querySelector('.item-desc').addEventListener('input', updateTotals);
+            row.querySelector('.item-qty').addEventListener('input', updateTotals);
+            row.querySelector('.item-price').addEventListener('input', updateTotals);
+        }
+
+        // Remove an item row
+        function removeItem(rowId) {
+            document.getElementById(rowId).remove();
+            updateTotals();
+        }
+
+        // Update all totals
+        function updateTotals() {
+            const rows = document.querySelectorAll('.item-row');
+            let subtotal = 0;
+            let totalTax = 0;
+            
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const taxRate = parseFloat(row.querySelector('.item-tax').value) || 0;
+                
+                const rowTotal = qty * price;
+                const rowTax = rowTotal * (taxRate / 100);
+                
+                row.querySelector('.item-total').textContent = formatCurrency(rowTotal);
+                
+                subtotal += rowTotal;
+                totalTax += rowTax;
+            });
+            
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('tax').textContent = formatCurrency(totalTax);
+            document.getElementById('total').textContent = formatCurrency(subtotal + totalTax);
+        }
+
+        // Format number as currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { 
+                style: 'currency', 
+                currency: 'MAD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Generate a new invoice number
+        function generateInvoiceNumber() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const randomNum = Math.floor(Math.random() * 900) + 100;
+            
+            document.getElementById('invoiceNumber').textContent = `INV-${year}${month}${day}-${randomNum}`;
+        }
+
+        // Reset invoice to default state
+        function resetInvoice() {
+            // Clear items table
+            document.getElementById('itemsTable').innerHTML = '';
+            
+            // Add one default item
+            addInvoiceItem();
+            
+            // Reset other fields
+            document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientAddress').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientEmail').value = '';
+            document.getElementById('clientSiret').value = '';
+            document.getElementById('invoiceNotes').value = 'Merci pour votre confiance. Tout retard de paiement entraînera des pénalités de 3 fois le taux d\'intérêt légal.';
+            
+            // Generate new invoice number
+            generateInvoiceNumber();
+            
+            updateTotals();
+        }
+
+        // Show preview modal
+        function showPreview() {
+            const previewModal = document.getElementById('previewModal');
+            const invoicePreview = document.getElementById('invoicePreview');
+            
+            // Clone the invoice container
+            const invoiceContainer = document.querySelector('.invoice-container').cloneNode(true);
+            
+            // Remove input elements and show values
+            const inputs = invoiceContainer.querySelectorAll('input, select, textarea, button');
+            inputs.forEach(input => {
+                if(input.type !== 'hidden') {
+                    const value = input.value || input.textContent;
+                    const displayElement = document.createElement('div');
+                    displayElement.textContent = value;
+                    displayElement.className = 'py-1';
+                    input.parentNode.replaceChild(displayElement, input);
+                }
+            });
+            
+            // Clear and add the preview
+            invoicePreview.innerHTML = '';
+            invoicePreview.appendChild(invoiceContainer);
+            
+            // Show the modal
+            previewModal.classList.remove('hidden');
+        }
+
+        // Close preview modal
+        function closePreview() {
+            document.getElementById('previewModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
